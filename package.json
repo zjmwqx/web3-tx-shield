@@ -1,0 +1,13 @@
+{
+  "name": "web3-tx-shield", "version": "1.0.0", "private": true, "type": "module",
+  "engines": { "node": ">=22.15" },
+  "scripts": {
+    "build": "tsc -p packages/core && tsc -p packages/chrome-extension && node tools/build.mjs",
+    "test": "vitest run",
+    "package": "npm run build && node tools/package.mjs"
+  },
+  "devDependencies": {
+    "@types/chrome": "0.0.287", "esbuild": "0.25.12", "fflate": "0.8.2",
+    "typescript": "5.9.3", "vitest": "3.2.6"
+  }
+}

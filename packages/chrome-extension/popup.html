@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TX Shield · Inspector</title><link rel="icon" href="icons/32.png"><link rel="stylesheet" href="popup.css"><script defer src="popup.js"></script></head>
+<body>
+<header><div class="identity"><img src="icons/48.png" width="33" height="33" alt=""><h1>TX Shield</h1></div><span class="offline"><i></i>Offline</span></header>
+<nav aria-label="Workspace"><button data-page="inspect" aria-current="page">Inspector</button><button data-page="history">Audit history</button><button data-page="settings">Pro settings</button></nav>
+<main>
+<section id="inspect">
+<div class="section-title"><label for="payload">Transaction payload</label><button class="link" id="clear-input">Clear</button></div>
+<textarea id="payload" maxlength="131072" spellcheck="false" placeholder="Paste 0x calldata, EIP-712 or Solana JSON…"></textarea>
+<div class="examples"><span>Samples</span><div id="samples"></div></div>
+<article id="verdict" aria-live="polite" hidden>
+<div class="verdict-top"><span class="eyebrow">Risk verdict</span><span id="badge"></span></div>
+<div class="score-line"><h2 id="action"></h2><div class="score"><b id="score"></b><small>/100</small></div></div>
+<div class="meter" aria-hidden="true"><div id="bars"></div></div><p id="summary"></p>
+<div class="meta"><span id="format"></span><span id="coverage"></span></div>
+</article>
+<p class="empty" id="empty" hidden>Paste a payload or choose a sample to see its risk verdict.</p>
+<div id="inspection-detail">
+<details open><summary>Decoded fields</summary><dl id="fields"></dl></details>
+<details><summary>Rules &amp; safety checklist</summary><ul id="findings"></ul><ul id="checklist"></ul></details>
+<div class="controls"><button class="primary" id="copy">Copy audit note</button><button id="save">Save to history</button></div>
+</div></section>
+<section id="history" hidden><div class="section-title"><h2>Audit history</h2><span class="eyebrow">Local only</span></div>
+<p class="muted" id="history-info"></p><div class="controls"><button id="csv">Export CSV</button><button id="json">Export JSON</button><button class="link" id="clear-history">Clear history</button></div><div id="entries"></div></section>
+<section id="settings" hidden><div class="section-title"><h2>Pro settings</h2><span id="tier" class="offline"></span></div>
+<p class="muted">$39 once via Paddle or USDC. Paste your seller-issued license to activate on this device.</p>
+<details id="purchase"><summary>Purchase &amp; fulfillment</summary><p id="fulfillment" class="muted"></p><div class="controls"><button id="paddle" hidden>Copy Paddle checkout</button><button id="usdc" hidden>Copy USDC payment details</button></div></details>
+<label for="license">Offline license</label><input id="license" type="password" autocomplete="off" spellcheck="false" placeholder="WTS-PRO-…">
+<div class="controls"><button class="primary" id="activate">Activate license</button><button id="deactivate" hidden>Remove license</button></div>
+<fieldset id="policy"><legend>Inspection policy</legend>
+<label for="trusted">Trusted spender addresses</label><textarea id="trusted" placeholder="One EVM address per line" spellcheck="false"></textarea>
+<label for="threshold">Large allowance threshold (raw units)</label><input id="threshold" inputmode="numeric">
+<label for="days">Long deadline threshold (days)</label><input id="days" type="number" min="1" max="36500">
+<label for="verifier">Expected EIP-712 verifier (optional)</label><input id="verifier" placeholder="0x…" spellcheck="false">
+<button id="apply">Save policy</button></fieldset>
+<fieldset id="batch-tools"><legend>Batch inspection</legend><label for="batch">JSON array of up to 50 payloads</label>
+<textarea maxlength="524288" id="batch" spellcheck="false" placeholder='["0x…", {…}]'></textarea>
+<div class="controls"><button id="run-batch">Inspect batch</button><button id="save-batch" hidden>Save batch to history</button></div><div id="batch-results"></div></fieldset>
+</section><p role="status" id="status" hidden></p>
+</main></body></html>
