@@ -1,6 +1,6 @@
 # Web3 TX & Approval Shield
 
-A local Chrome MV3 inspector for EVM calldata, EIP-712 signing requests and Solana instructions. The free inspector includes four working samples, decoded fields, a risk checklist and a copyable Markdown note. The $39 one-time Pro license adds trusted spenders, configurable thresholds, batch inspection and local audit history with CSV and JSON export.
+A local Microsoft Edge and Chrome MV3 inspector for EVM calldata, EIP-712 signing requests and Solana instructions. The free inspector includes four working samples, decoded fields, a risk checklist and a copyable Markdown note. The $39 one-time Pro license adds trusted spenders, configurable thresholds, batch inspection and local audit history with CSV and JSON export.
 
 ## Run on Windows
 
@@ -13,7 +13,7 @@ npm test
 npm run package
 ```
 
-In Chrome 137 or later, open **chrome://extensions → Developer mode → Load unpacked** and choose `packages/chrome-extension/out`. Open TX Shield from the toolbar. Select a sample or paste a request. The popup recalculates the verdict as you edit. The packaged archive and checksum are in `dist/`.
+In Chromium-based Edge or Chrome 137 or later, open **edge://extensions** or **chrome://extensions**, enable **Developer mode**, select **Load unpacked** and choose `packages/chrome-extension/out`. Open TX Shield from the toolbar. Select a sample or paste a request. The popup recalculates the verdict as you edit. The packaged archive and checksum are in `dist/`.
 
 ## Reading a verdict
 
@@ -33,18 +33,28 @@ The extension verifies Ed25519 signatures using the public key in `packages/core
 node tools/license-keygen.mjs backup --private .operator/signer.dpapi --out X:\secure\tx-shield-signer.pem
 ```
 
-Configure the seller's Paddle checkout, USDC network, official token contract, receiving address and fulfillment contact in `packages/chrome-extension/merchant.json`, then rebuild and package. Configured purchase details are copied on demand so checkout stays outside the extension. Blank values leave the corresponding purchase buttons hidden. This build starts with blank merchant details.
+### Public merchant configuration
 
-1. Confirm a completed $39 Paddle purchase, or independently verify a settled transfer of 39 USDC to the designated recipient on the advertised network, including the token contract. Record fulfillment in the seller's records.
-2. Issue one key after verifying payment. The CLI accepts the local DPAPI signer or the encrypted backup with its passphrase. The following commands illustrate the two channels.
+The candidate checkout, fulfillment mailbox and Base and Solana recipients are in [merchant.json](packages/chrome-extension/merchant.json). The one-time price is USD 39 or 39 native USDC. The checkout opens in a new tab when selected. The two USDC routes are shown separately with their native token contract or mint, recipient and amount. The support button copies the fulfillment address.
+
+`checkoutUrl` is the seller’s general checkout. Launch checkout accepts native USDC on Base and Solana. PayPal is disabled at checkout until a commercial PayPal account is configured. The release sets `"paypalEnabled": false` to hide PayPal instructions in the popup. `paddleCheckout` is optional and currently empty. Reserve it for a real provider-hosted Paddle checkout. An empty `usdc` array disables USDC instructions. A sale-enabled configuration requires a fulfillment email. The build validates the URLs, field types, supported mainnets, native USDC identifiers and recipient formats. The operator must separately confirm ownership and checkout availability before publication.
+
+### Manual fulfillment
+
+1. Match the order to the buyer’s delivery email. For PayPal, open the seller’s own PayPal activity and verify the completed USD 39 transaction, transaction ID, receiving merchant and product. For USDC, check the finalized transfer on the stated mainnet. Match the hash or signature, native USDC contract or mint, actual credited recipient and amount (39,000,000 base units at six decimals). On Solana confirm the receiving token account belongs to the configured recipient. For an enabled Paddle checkout, match a completed purchase in the seller’s Paddle records.
+2. Check the payment reference in the seller’s private fulfillment records. Record the provider or chain, reference, delivery email and issuance status. For a duplicate request, retrieve the existing delivery. Hold pending, short, mismatched or refunded payments for review.
+3. Check the existing signer before issuing. The check derives its public key and compares it to the packaged source of trust. Issue with the actual payment channel and a new private output path. The CLI refuses to overwrite a delivery file. Normal purchases omit expiry.
 
    ```cmd
-   node tools/license-keygen.mjs issue --private .operator/signer.dpapi --channel paddle
-   node tools/license-keygen.mjs issue --private .operator/signer.dpapi --channel usdc
+   node tools/license-keygen.mjs check --private .operator/signer.dpapi
+   node tools/license-keygen.mjs issue --private .operator/signer.dpapi --channel paypal --out .operator/order-REFERENCE.txt
    ```
 
-3. Deliver the resulting `WTS-PRO-<payload>.<signature>` privately. The customer opens **Pro settings**, pastes it and selects **Activate license**. Normal sales omit expiry. For a time-limited review key add `--expires <future-ISO-timestamp>`.
+   Use `--channel usdc` for either USDC network and `--channel paddle` for a verified Paddle purchase. For a time-limited review license, add `--expires <future-ISO-timestamp>`. Keep delivery files out of source, screenshots and release archives.
+4. Deliver the license privately to the verified buyer and mark the reference fulfilled. In **Pro settings**, the buyer pastes it and selects **Activate license**. Version 1.0.1 continues to accept signed version-1 Paddle and USDC licenses. PayPal licenses require 1.0.1 or later. Offline verification uses the device clock.
 
-To establish a separate signing identity, run `node tools/license-keygen.mjs init --dir <new-operator-dir>` on Windows, copy **only** its `trust.ts` to `packages/core/src/trust.ts`, and rebuild. Keys issued by the previous identity require the previous public key. Offline verification uses the device clock and supports neither centralized revocation nor device limits.
+### Release verification
 
-The [privacy policy](PRIVACY.md) and [engineering report and submission checklist](VERIFICATION.md) accompany this release.
+Run the full suite and package commands above. In a Windows profile that can unlock the signer, point `WTS_PLAYWRIGHT` to an installed Playwright module and `WTS_BROWSER` to its extension-capable Chromium executable. Run `node tools/smoke.cjs` from the project root. It uses the extracted current and 1.0.0 archives, an offline disposable profile, and short-lived credentials. It checks the new tab’s attempted checkout URL while offline. Run `python tools/edge-assets.py` with Pillow installed to regenerate the Edge artwork and policy page from the captured popup screens and `PRIVACY.md`.
+
+[Edge listing and reviewer instructions](store/edge/LISTING.md) · [Public privacy policy](https://buy.sicbot.cn/privacy/) · [Local privacy policy](PRIVACY.md) · [Release verification](VERIFICATION-1.0.1.md)

@@ -15,5 +15,12 @@ const zip=await readFile('dist/'+name), actual=unzipSync(zip);
 assert.deepEqual(Object.keys(actual).sort(),Object.keys(entries).sort());
 for(const [key,bytes] of Object.entries(actual)) assert.deepEqual(Buffer.from(bytes),entries[key]);
 const sum=createHash('sha256').update(zip).digest('hex')+'  '+name+'\n';
-await writeFile('dist/SHA256SUMS.txt',sum);
+const sumsFile='dist/SHA256SUMS.txt';
+const existing=await readFile(sumsFile,'utf8').catch(error=>{
+  if (error.code==='ENOENT') return '';
+  throw error;
+});
+const otherReleases=existing.split(/\r?\n/).filter(line=>line && !line.endsWith('  '+name));
+await writeFile(sumsFile,[...otherReleases,sum.trimEnd()].join('\n')+'\n');
+await writeFile('dist/'+name+'.sha256',sum);
 console.log(sum.trim());

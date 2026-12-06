@@ -1,1 +1,18 @@
-{"paddleCheckout":"","usdcNetwork":"","usdcTokenContract":"","usdcRecipient":"","fulfillmentContact":""}
+{
+  "checkoutUrl": "https://buy.sicbot.cn/web3-tx-shield",
+  "paddleCheckout": "",
+  "paypalEnabled": false,
+  "fulfillmentContact": "zjmaspire@gmail.com",
+  "usdc": [
+    {
+      "network": "Base mainnet",
+      "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "recipient": "0x882913dc8d1ee542ad2be19993cb91867427196c"
+    },
+    {
+      "network": "Solana mainnet",
+      "token": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "recipient": "AdpD5RnFkBhm69mVfMCTN2oL3jt6Z5RaZuMp57jSRnJ2"
+    }
+  ]
+}

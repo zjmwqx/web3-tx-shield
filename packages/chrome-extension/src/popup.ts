@@ -1,6 +1,6 @@
 import { analyze, analyzeBatch, address, exportHistory, markdown, uint, verifyLicense,
   type AuditEntry, type License, type Options, type Report } from '../../core/src/index.js';
-import merchant from '../merchant.json';
+import config from '../merchant.json';
 import { samples } from './samples.js';
 
 const el = <T extends HTMLElement=HTMLElement>(id:string) => document.getElementById(id) as T;
@@ -122,12 +122,44 @@ input('batch').addEventListener('input',resetBatch);
 click('clear-input',()=>{input('payload').value='';message('');inspect();input('payload').focus();});
 click('copy',async()=>{if(current) {await navigator.clipboard.writeText(markdown(current));message('Markdown audit note copied.');}});
 click('save',async()=>{if(await pro() && current) await save([current]);});
-el('fulfillment').textContent=merchant.fulfillmentContact ? 'After paying, request your key from '+merchant.fulfillmentContact+'.' :
-  'Get the $39 Paddle checkout or the supported USDC network and recipient directly from the seller. The seller verifies payment and supplies your offline key.';
-el('paddle').hidden=!merchant.paddleCheckout || !merchant.fulfillmentContact;
-el('usdc').hidden=![merchant.usdcNetwork,merchant.usdcTokenContract,merchant.usdcRecipient,merchant.fulfillmentContact].every(Boolean);
-click('paddle',async()=>{await navigator.clipboard.writeText(merchant.paddleCheckout);message('Checkout address copied. Open it in a browser tab.');});
-click('usdc',async()=>{await navigator.clipboard.writeText(['Amount: 39 USDC','Network: '+merchant.usdcNetwork,'Token contract: '+merchant.usdcTokenContract,'Recipient: '+merchant.usdcRecipient,'Fulfillment: '+merchant.fulfillmentContact].join('\n'));message('USDC payment details copied.');});
+const merchant: {
+  checkoutUrl?: string; paddleCheckout?: string; paypalEnabled?: boolean; fulfillmentContact: string;
+  usdc: {network: string; token: string; recipient: string}[];
+} = config;
+for (const [id, url] of [['checkout', merchant.checkoutUrl], ['paddle', merchant.paddleCheckout]] as const) {
+  if (url) {
+    el(id).hidden = false;
+    click(id, () => chrome.tabs.create({url}));
+  }
+}
+el('paypal-info').hidden = !(merchant.checkoutUrl && merchant.paypalEnabled);
+for (const route of merchant.usdc) {
+  const details = document.createElement('details');
+  const tokenLabel = route.network === 'Solana mainnet' ? 'USDC mint' : 'USDC contract';
+  const rows = [['Network', route.network], ['Amount', '39 USDC'], [tokenLabel, route.token], ['Recipient', route.recipient]];
+  const fields = document.createElement('dl');
+  fields.append(...rows.flatMap(([label, value]) => [item('dt', label), item('dd', value)]));
+  const copy = item('button', 'Copy ' + route.network + ' details');
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(rows.map(([k, v]) => k + ': ' + v).join('\n'));
+      message(route.network + ' payment details copied.');
+    } catch (error) { showError(error); }
+  });
+  details.append(item('summary', '39 USDC on ' + route.network), fields, copy);
+  el('usdc-routes').append(details);
+}
+if (merchant.usdc.length) {
+  el('usdc-routes').append(item('p', 'After payment, email support with the network, transaction hash or signature, and delivery email.'));
+}
+el('fulfillment').textContent = merchant.fulfillmentContact
+  ? 'Support and license delivery: ' + merchant.fulfillmentContact + '. The seller checks the payment and emails your offline license.'
+  : 'Contact the seller for license support.';
+el('support').hidden = !merchant.fulfillmentContact;
+click('support', async () => {
+  await navigator.clipboard.writeText(merchant.fulfillmentContact);
+  message('Support email copied.');
+});
 click('activate',async()=>{
   const token=input('license').value.trim();
   if(!await verifyLicense(token)) throw Error('License verification failed. Check the complete key and its expiry.');

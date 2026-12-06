@@ -24,8 +24,12 @@
 <section id="history" hidden><div class="section-title"><h2>Audit history</h2><span class="eyebrow">Local only</span></div>
 <p class="muted" id="history-info"></p><div class="controls"><button id="csv">Export CSV</button><button id="json">Export JSON</button><button class="link" id="clear-history">Clear history</button></div><div id="entries"></div></section>
 <section id="settings" hidden><div class="section-title"><h2>Pro settings</h2><span id="tier" class="offline"></span></div>
-<p class="muted">$39 once via Paddle or USDC. Paste your seller-issued license to activate on this device.</p>
-<details id="purchase"><summary>Purchase &amp; fulfillment</summary><p id="fulfillment" class="muted"></p><div class="controls"><button id="paddle" hidden>Copy Paddle checkout</button><button id="usdc" hidden>Copy USDC payment details</button></div></details>
+<p class="muted">Pro costs $39 once and unlocks audit history, exports, batch inspection and custom policy. Paste your license below to activate offline.</p>
+<details id="purchase"><summary>Purchase &amp; support</summary>
+<div class="controls"><button class="primary" id="checkout" hidden>Open checkout in new tab</button><button id="paddle" hidden>Open Paddle checkout in new tab</button></div>
+<p class="muted" id="paypal-info" hidden>For PayPal, use the seller’s checkout instructions. After payment, email support with your PayPal transaction ID and delivery email.</p>
+<div id="usdc-routes"></div>
+<p id="fulfillment" class="muted"></p><button id="support" hidden>Copy support email</button></details>
 <label for="license">Offline license</label><input id="license" type="password" autocomplete="off" spellcheck="false" placeholder="WTS-PRO-…">
 <div class="controls"><button class="primary" id="activate">Activate license</button><button id="deactivate" hidden>Remove license</button></div>
 <fieldset id="policy"><legend>Inspection policy</legend>
